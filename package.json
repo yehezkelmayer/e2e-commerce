@@ -1,0 +1,25 @@
+{
+  "name": "cert-web-automation",
+  "version": "1.0.0",
+  "description": "Web automation application for e-commerce checkout flow using Playwright",
+  "private": true,
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build:server": "cd server && npm run build",
+    "build:client": "cd client && npm run build",
+    "build": "npm run build:server && npm run build:client",
+    "test": "cd server && npm test",
+    "test:e2e": "jest --config jest.e2e.config.js"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.11",
+    "concurrently": "^8.2.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

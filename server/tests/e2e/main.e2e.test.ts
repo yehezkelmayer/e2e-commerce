@@ -1,0 +1,55 @@
+/**
+ * E2E Test Suite
+ *
+ * Implements specification section 5:
+ * - At least one E2E test
+ * - Runs the full flow: search -> add to cart -> checkout -> success
+ * - The test must generate a screenshot of the confirmation screen
+ */
+
+import { runAutomation } from '../../src/automation';
+import { SearchQuery, ProductSelectionPolicy } from '../../src/domain';
+import fs from 'fs';
+import path from 'path';
+
+// Increase timeout for E2E tests which can be slow
+jest.setTimeout(60000); // 60 seconds
+
+describe('E2E Automation Flow', () => {
+  let screenshotPath: string | undefined;
+
+  afterAll(() => {
+    // Clean up the screenshot created by the test
+    if (screenshotPath && fs.existsSync(screenshotPath)) {
+      fs.unlinkSync(screenshotPath);
+    }
+  });
+
+  it('should complete the full search-to-purchase flow successfully', async () => {
+    const searchQuery: SearchQuery = {
+      query: 'tshirt',
+      selectionPolicy: ProductSelectionPolicy.FIRST,
+    };
+
+    const result = await runAutomation(searchQuery, 'e2e-test-run');
+
+    // Store path for cleanup
+    screenshotPath = result.screenshotPath;
+
+    // 1. Assert overall success
+    expect(result.success).toBe(true);
+    expect(result.error).toBeUndefined();
+
+    // 2. Assert a product was selected and purchased
+    expect(result.selectedProduct).toBeDefined();
+    expect(result.selectedProduct?.title.toLowerCase()).toContain('tshirt');
+
+    // 3. Assert that a screenshot was created as proof (as required by spec)
+    expect(screenshotPath).toBeDefined();
+    expect(typeof screenshotPath).toBe('string');
+    
+    // Verify the screenshot file actually exists
+    const absolutePath = path.resolve(screenshotPath as string);
+    expect(fs.existsSync(absolutePath)).toBe(true);
+  });
+});
